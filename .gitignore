@@ -1,0 +1,10 @@
+.terraform
+terraform.tfstate
+terraform.tfstate.backup
+*.tfvars
+*.tfvars.json
+*.tfvars.yaml
+*.tfvars.yml
+*.tfvars.tf
+*.tfvars.tf.json
+*.tfvars.tf.yaml
