@@ -1,10 +1,16 @@
-.terraform
-terraform.tfstate
-terraform.tfstate.backup
+# Local .terraform directories
+.terraform/
+
+# .tfstate files
+*.tfstate
+*.tfstate.backup
+
+# .tfvars files (often contain secrets)
 *.tfvars
 *.tfvars.json
-*.tfvars.yaml
-*.tfvars.yml
-*.tfvars.tf
-*.tfvars.tf.json
-*.tfvars.tf.yaml
+
+# Crash logs
+crash.log
+
+# Exclude sensitive files
+.env
