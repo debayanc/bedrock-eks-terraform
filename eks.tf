@@ -12,8 +12,9 @@ module "eks" {
   enable_cluster_creator_admin_permissions = true
 
   addons = {
-    vpc-cni = {
-      enabled = false
+
+    eks-pod-identity-agent = {
+      enabled = true
     }
   }
 
@@ -31,26 +32,50 @@ module "eks" {
   }
 }
 
-resource "helm_release" "calico" {
-  name       = "calico"
-  repository = "https://docs.tigera.io/calico/charts"
-  chart      = "tigera-operator"
-  version    = "v3.31.4"
-  namespace = "tigera-operator"
-  create_namespace = true
+# resource "helm_release" "calico" {
+#   name       = "calico"
+#   repository = "https://docs.tigera.io/calico/charts"
+#   chart      = "tigera-operator"
+#   version    = "v3.31.4"
+#   namespace = "tigera-operator"
+#   create_namespace = true
+#
+#   values = [
+#     yamlencode({
+#       installation = {
+#         calicoNetwork = {
+#           ipPools = [{
+#             cidr = "10.244.0.0/16"
+#             encapsulation = "VXLAN"
+#           }]
+#         }
+#       }
+#     })
+#   ]
+#
+#   depends_on = [module.eks]
+# }
 
-  values = [
-    yamlencode({
-      installation = {
-        calicoNetwork = {
-          ipPools = [{
-            cidr = "10.244.0.0/16"  # Replace with your desired pod IP range
-            encapsulation = "VXLAN"
-          }]
-        }
-      }
-    })
-  ]
+resource "helm_release" "aws_load_balancer_controller" {
+  name       = "aws-load-balancer-controller"
+  repository = "https://aws.github.io/eks-charts"
+  chart      = "aws-load-balancer-controller"
+  namespace  = "kube-system"
+
+  set {
+    name  = "clusterName"
+    value = module.eks.cluster_name
+  }
+
+  set {
+    name  = "region"
+    value = var.aws_region
+  }
+
+  set {
+    name  = "vpcId"
+    value = module.vpc.vpc_id
+  }
 
   depends_on = [module.eks]
 }
